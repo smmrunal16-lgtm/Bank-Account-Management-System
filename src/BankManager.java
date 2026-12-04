@@ -118,10 +118,11 @@ public class BankManager {
                     String line;
                     while ((line = reader.readLine()) != null) {
                         String[] p = line.split("\\|", -1);
-                        if (p.length != 5 || "accountNumber".equals(p[0])) continue;
+                        if (p.length != 7 || "accountNumber".equals(p[0])) continue;
                         String holder = new String(Base64.getDecoder().decode(p[1]), StandardCharsets.UTF_8);
                         BankAccount account = new BankAccount(p[0], holder, p[2], new BigDecimal(p[3]));
-                        account.restoreState(new BigDecimal(p[3]), Boolean.parseBoolean(p[4]));
+                        account.restoreState(new BigDecimal(p[3]), Boolean.parseBoolean(p[4]),
+                                new BigDecimal(p[5]), java.time.LocalDate.parse(p[6]));
                         accounts.put(p[0], account);
                         accountNumbers.add(p[0]);
                         nextAccountNumber = Math.max(nextAccountNumber, Long.parseLong(p[0]) + 1);
@@ -154,13 +155,14 @@ public class BankManager {
             Files.createDirectories(dataDirectory);
             BufferedWriter accountWriter = Files.newBufferedWriter(accountsFile, StandardCharsets.UTF_8);
             try {
-                accountWriter.write("accountNumber|holderBase64|type|balance|frozen");
+                accountWriter.write("accountNumber|holderBase64|type|balance|frozen|withdrawnToday|withdrawalDate");
                 accountWriter.newLine();
                 for (BankAccount a : accounts.values()) {
                     String holder = Base64.getEncoder().encodeToString(
                             a.getAccountHolder().getBytes(StandardCharsets.UTF_8));
                     accountWriter.write(a.getAccountNumber() + "|" + holder + "|" + a.getAccountType()
-                            + "|" + a.getBalance().toPlainString() + "|" + a.isFrozen());
+                            + "|" + a.getBalance().toPlainString() + "|" + a.isFrozen()
+                            + "|" + a.getWithdrawnToday().toPlainString() + "|" + a.getWithdrawalDate());
                     accountWriter.newLine();
                 }
             } finally { accountWriter.close(); }
