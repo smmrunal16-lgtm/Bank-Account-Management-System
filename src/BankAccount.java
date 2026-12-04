@@ -60,11 +60,18 @@ public class BankAccount {
         return Collections.unmodifiableList(new ArrayList<Transaction>(transactions));
     }
 
-    void restoreState(BigDecimal savedBalance, boolean isFrozen) {
+    void restoreState(BigDecimal savedBalance, boolean isFrozen,
+                      BigDecimal savedWithdrawnToday, LocalDate savedWithdrawalDate) {
         validateNonNegative(savedBalance);
+        validateNonNegative(savedWithdrawnToday);
         balance = money(savedBalance);
         frozen = isFrozen;
+        withdrawnToday = money(savedWithdrawnToday);
+        withdrawalDate = savedWithdrawalDate == null ? LocalDate.now() : savedWithdrawalDate;
     }
+
+    public BigDecimal getWithdrawnToday() { return withdrawnToday; }
+    public LocalDate getWithdrawalDate() { return withdrawalDate; }
 
     void addTransaction(Transaction transaction) { transactions.add(transaction); }
 
