@@ -66,16 +66,11 @@ public class BankManager {
         if (from.equals(to)) throw new IllegalArgumentException("Source and destination must differ.");
         BankAccount sender = findAccount(from);
         BankAccount receiver = findAccount(to);
+        if (receiver.isFrozen()) throw new IllegalArgumentException("Destination account is frozen.");
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0 || amount.scale() > 2)
             throw new IllegalArgumentException("Enter a positive amount with at most two decimal places.");
         sender.debit(amount);
-        try {
-            receiver.credit(amount);
-        } catch (RuntimeException ex) {
-            // Restore the sender if the receiving account cannot be credited.
-            sender.deposit(amount);
-            throw ex;
-        }
+        receiver.credit(amount);
         record("TRANSFER", from, to, amount);
         saveData();
     }
