@@ -1,13 +1,11 @@
-# Java compiled files
 *.class
 out/
 build/
-
-# IDE files
 .idea/
 .vscode/
 *.iml
-
-# Operating system files
 .DS_Store
 Thumbs.db
+
+# Local banking demo data may contain personal information
+data/
